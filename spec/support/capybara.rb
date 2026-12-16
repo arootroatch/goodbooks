@@ -14,3 +14,19 @@ module ChromeStorageResetFix
   end
 end
 Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeStorageResetFix)
+
+# Chrome 158+ can report an element lost to a page navigation as an UnknownError ("Node with given id does not
+# belong to the document") instead of a stale element, which Capybara doesn't retry. Treat it as stale.
+module ChromeDetachedNodeRetry
+  # A module, because rescue only takes classes and modules; it matches through ===.
+  module DetachedNode
+    def self.===(error)
+      error.is_a?(Selenium::WebDriver::Error::UnknownError) && error.message.include?("does not belong to the document")
+    end
+  end
+
+  def invalid_element_errors
+    @invalid_element_errors_with_detached ||= super + [ DetachedNode ]
+  end
+end
+Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeDetachedNodeRetry)
