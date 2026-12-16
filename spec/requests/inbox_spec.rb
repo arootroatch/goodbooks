@@ -53,7 +53,23 @@ RSpec.describe "Inbox" do
     sign_in_as user_with_role("editor", business)
     patch business_transaction_classification_path(business, txn),
       params: { outcome: "categorize", category_id: category.id, make_rule: "1" }, as: :turbo_stream
-    expect(response).to redirect_to(new_business_rule_path(business, value: "ADOBE CREATIVE", category_id: category.id))
+    expect(response).to redirect_to(new_business_rule_path(business, value: "ADOBE CREATIVE", outcome: "categorize", category_id: category.id, return_to: "inbox"))
+  end
+
+  it "jumps to a prefilled transfer rule form when marking a transfer with make rule" do
+    sign_in_as user_with_role("editor", business)
+    patch business_transaction_classification_path(business, txn),
+      params: { outcome: "transfer", make_rule: "1" }, as: :turbo_stream
+    expect(txn.reload).to be_transfer
+    expect(response).to redirect_to(new_business_rule_path(business, value: "ADOBE CREATIVE", outcome: "transfer", return_to: "inbox"))
+  end
+
+  it "puts Transfer in the same form as the make rule checkbox" do
+    sign_in_as user_with_role("editor", business)
+    get business_inbox_path(business)
+    form = Capybara.string(response.body).find("tr", text: "ADOBE CREATIVE").find("form", text: "make rule")
+    expect(form).to have_button("Transfer")
+    expect(form).to have_button("Save")
   end
 
   it "forbids viewers from classifying" do

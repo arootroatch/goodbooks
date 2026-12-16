@@ -14,6 +14,12 @@ RSpec.describe "Authentication" do
     expect(response).to redirect_to(new_session_path)
   end
 
+  it "sends a signed-in user from the login page to the household overview" do
+    sign_in_as user
+    get new_session_path
+    expect(response).to redirect_to(root_path)
+  end
+
   it "rejects a wrong password" do
     log_in_password(password: "wrong password!!")
     expect(response).to redirect_to(new_session_path)

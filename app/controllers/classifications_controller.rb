@@ -14,8 +14,8 @@ class ClassificationsController < ApplicationController
       return redirect_back_or_to business_inbox_path(@business), alert: @transaction.errors.full_messages.to_sentence
     end
 
-    if params[:make_rule] == "1" && @transaction.category
-      redirect_to new_business_rule_path(@business, value: @transaction.rule_keyword, category_id: @transaction.category_id)
+    if params[:make_rule] == "1" && (prefill = @transaction.rule_prefill)
+      redirect_to new_business_rule_path(@business, **prefill, return_to: "inbox")
     else
       respond_to do |format|
         format.turbo_stream { render turbo_stream: turbo_stream.remove(@transaction) }

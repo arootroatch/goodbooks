@@ -58,6 +58,31 @@ RSpec.describe "Rules" do
     expect(response.body).to include('value="ADOBE"')
   end
 
+  it "prefills a transfer rule from params" do
+    sign_in_as user_with_role("editor", business)
+    get new_business_rule_path(business, value: "ADOBE", outcome: "transfer")
+    expect(Capybara.string(response.body)).to have_select("rule[outcome]", selected: "mark as transfer")
+  end
+
+  it "returns to the inbox after creating a rule started there" do
+    sign_in_as user_with_role("editor", business)
+    get new_business_rule_path(business, value: "ADOBE", outcome: "transfer", return_to: "inbox")
+    expect(Capybara.string(response.body)).to have_field("return_to", type: :hidden, with: "inbox")
+    post business_rules_path(business), params: { return_to: "inbox", rule: {
+      field: "payee", operator: "contains", value: "adobe", outcome: "transfer", amount_min: "", amount_max: ""
+    } }
+    expect(response).to redirect_to(business_inbox_path(business))
+    expect(business.rules.sole.outcome).to eq("transfer")
+  end
+
+  it "ignores an unknown return_to" do
+    sign_in_as user_with_role("editor", business)
+    post business_rules_path(business), params: { return_to: "https://evil.example", rule: {
+      field: "payee", operator: "contains", value: "adobe", outcome: "transfer", amount_min: "", amount_max: ""
+    } }
+    expect(response).to redirect_to(business_rules_path(business))
+  end
+
   it "reorders from a JSON position" do
     a = create(:rule, business: business, category: category)
     b = create(:rule, business: business, category: category)

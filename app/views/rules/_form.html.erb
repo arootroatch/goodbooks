@@ -1,5 +1,6 @@
 <%= form_with model: [@business, rule] do |f| %>
   <%= render "shared/errors", record: rule %>
+  <%= hidden_field_tag :return_to, params[:return_to] if params[:return_to] == "inbox" %>
   <p>
     When
     <%= f.select :field, Rule::FIELDS.map { [_1.humanize, _1] } %>

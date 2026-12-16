@@ -92,6 +92,13 @@ class Transaction < ApplicationRecord
   # First word of the payee: what a new rule matches on by default.
   def rule_keyword = payee.to_s.squish
 
+  # Prefill for a new rule that would classify transactions like this one, or nil when it has no outcome yet.
+  def rule_prefill
+    if transfer? then { value: rule_keyword, outcome: "transfer" }
+    elsif category_id then { value: rule_keyword, outcome: "categorize", category_id: category_id }
+    end
+  end
+
   private
 
   def assign_remittance_period

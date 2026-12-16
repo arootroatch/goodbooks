@@ -7,13 +7,12 @@
   <td>
     <% if editable %>
       <%= form_with url: business_transaction_classification_path(business, txn), method: :patch, class: "inline-form" do |f| %>
-        <%= f.hidden_field :outcome, value: "categorize" %>
         <%= f.select :category_id, grouped_category_options(categories), include_blank: "Category…" %>
         <label><%= f.check_box :make_rule, {}, "1", nil %> make rule</label>
-        <%= f.submit "Save" %>
+        <%# Save comes first so Enter categorizes; Transfer shares the form so "make rule" applies to it too. %>
+        <%= f.button "Save", name: "outcome", value: "categorize" %>
+        <%= f.button "Transfer", name: "outcome", value: "transfer", title: TransactionsHelper::TRANSFER_HELP %>
       <% end %>
-      <%= button_to "Transfer", business_transaction_classification_path(business, txn), method: :patch, params: { outcome: "transfer" }, form_class: "inline-form",
-            title: TransactionsHelper::TRANSFER_HELP %>
       <%= button_to "Exclude", business_transaction_classification_path(business, txn), method: :patch, params: { outcome: "exclude" }, form_class: "inline-form",
             title: TransactionsHelper::EXCLUDED_HELP %>
       <% if matches.any? %>

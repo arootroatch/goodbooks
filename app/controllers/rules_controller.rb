@@ -11,14 +11,15 @@ class RulesController < ApplicationController
   end
 
   def new
-    @rule = @business.rules.new(field: "payee", operator: "contains", outcome: "categorize",
+    outcome = Rule::OUTCOMES.include?(params[:outcome]) ? params[:outcome] : "categorize"
+    @rule = @business.rules.new(field: "payee", operator: "contains", outcome: outcome,
                                 value: params[:value], category_id: params[:category_id])
   end
 
   def create
     @rule = @business.rules.new(params.expect(rule: PERMITTED))
     if @rule.save
-      redirect_to business_rules_path(@business), notice: "Rule created."
+      redirect_to after_create_path, notice: "Rule created."
     else
       render :new, status: :unprocessable_content
     end
@@ -55,6 +56,11 @@ class RulesController < ApplicationController
   end
 
   private
+
+  # A rule started from the inbox sends the user back there; only known places are allowed.
+  def after_create_path
+    params[:return_to] == "inbox" ? business_inbox_path(@business) : business_rules_path(@business)
+  end
 
   def set_rule
     @rule = @business.rules.find(params[:id])

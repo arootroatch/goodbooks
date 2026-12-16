@@ -48,8 +48,8 @@ class TransactionsController < ApplicationController
     apply_inclusive_tax
     if !@transaction.save
       render :edit, status: :unprocessable_content
-    elsif params[:make_rule] == "1" && @transaction.category
-      redirect_to new_business_rule_path(@business, value: @transaction.rule_keyword, category_id: @transaction.category_id),
+    elsif params[:make_rule] == "1" && (prefill = @transaction.rule_prefill)
+      redirect_to new_business_rule_path(@business, **prefill),
                   notice: "Transaction updated. Now set up the rule."
     else
       redirect_after_save("Transaction updated.")
